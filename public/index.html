@@ -636,47 +636,64 @@
     }
 
     function startPaystack() {
-      if (!activeHostel) return;
-      const email = document.getElementById('payEmail').value.trim();
-      if (!email) { alert('Please enter your email for the receipt.'); return; }
-      if (!appConfig.paystackPublicKey) { alert('Paystack public key is not configured on Render.'); return; }
-
-      const handler = PaystackPop.setup({
-        key: appConfig.paystackPublicKey,
-        email,
-        amount: 2000,
-        currency: 'GHS',
-        ref: 'DHH-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-        callback: async function(response) {
-          const res = await fetch('/api/verify-payment', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ reference: response.reference, hostelId: activeHostel.id, email })
-          });
-          const data = await res.json();
-          if (!res.ok || !data.verified) {
-            alert(data.error || 'Payment verification failed.');
-            return;
-          }
-          const phone = data.caretakerPhone || '';
-          const waMsg = encodeURIComponent(`Hello, I just got your number from DukesHostelHub for ${data.hostelName} (${data.campus}). Is a room still available for inspection?`);
-          document.getElementById('payBox').classList.add('hidden');
-          const box = document.getElementById('unlockedBox');
-          box.classList.remove('hidden');
-          box.innerHTML = `
-            <h3 style="color:var(--green); margin-bottom:6px;">Payment Confirmed!</h3>
-            <p style="font-size:13px; margin-bottom:10px;">Receipt: <strong>${escapeHtml(data.reference)}</strong></p>
-            <p style="font-size:14px; margin-bottom:12px;">Caretaker: <strong>${escapeHtml(data.caretakerName)}</strong> — <strong>${escapeHtml(phone)}</strong></p>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a class="btn btn-green" target="_blank" href="https://wa.me/233${phone.replace(/^0/, '')}?text=${waMsg}">Chat on WhatsApp</a>
-              <a class="btn btn-ghost" href="tel:${escapeHtml(phone)}">Call Caretaker</a>
-            </div>
-          `;
-        }
-      });
-      handler.openIframe();
+  try {
+    if (!activeHostel) {
+      alert('No hostel selected.');
+      return;
+    }
+    const email = document.getElementById('payEmail').value.trim();
+    if (!email) {
+      alert('Please enter your email for the receipt.');
+      return;
+    }
+    if (!appConfig || !appConfig.paystackPublicKey) {
+      alert('Paystack public key is not configured on Render.');
+      return;
+    }
+    if (typeof PaystackPop === 'undefined') {
+      alert('Paystack script failed to load. Check your internet connection or ad blocker.');
+      return;
     }
 
+    const handler = PaystackPop.setup({
+      key: appConfig.paystackPublicKey,
+      email,
+      amount: 2000,
+      currency: 'GHS',
+      ref: 'DHH-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
+      callback: async function(response) {
+        const res = await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reference: response.reference, hostelId: activeHostel.id })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.verified) {
+          alert(data.error || 'Payment verification failed.');
+          return;
+        }
+        const phone = data.caretakerPhone || '';
+        const waMsg = encodeURIComponent(`Hello, I just got your number from DukesHostelHub for ${activeHostel.name}.`);
+        document.getElementById('payBox').classList.add('hidden');
+        const box = document.getElementById('unlockedBox');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <h3 style="color:var(--green); margin-bottom:6px;">Payment Confirmed</h3>
+          <p style="font-size:13px; margin-bottom:10px;">Receipt: <strong>${escapeHtml(response.reference)}</strong></p>
+          <p style="font-size:14px; margin-bottom:12px;">Caretaker: <strong>${escapeHtml(phone)}</strong></p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a class="btn btn-green" target="_blank" href="https://wa.me/${escapeHtml(phone.replace(/\D/g, ''))}?text=${waMsg}">WhatsApp Caretaker</a>
+            <a class="btn btn-ghost" href="tel:${escapeHtml(phone)}">Call Now</a>
+          </div>
+        `;
+      }
+    });
+    handler.openIframe();
+  } catch (err) {
+    alert('Paystack Error: ' + (err && err.message ? err.message : err));
+  }
+    }
+    
     function openMatcher() {
       document.getElementById('matcherModal').classList.add('open');
     }
