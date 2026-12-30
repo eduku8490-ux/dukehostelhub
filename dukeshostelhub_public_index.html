@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DukesHostelHub — Verified Campus Housing Ghana</title>
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <style>
+    :root {
+      --bg: #0D0A1A;
+      --surface: #17122B;
+      --inner: #211A3B;
+      --border: #2E2552;
+      --accent: #8B5CF6;
+      --accent-hover: #7C3AED;
+      --green: #10B981;
+      --red: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 90px; }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 680px; margin: 0 auto; padding: 14px 16px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 16px; background: rgba(13,10,26,0.95); border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo-box {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; color: #fff;
+    }
+    .brand-title { font-weight: 800; font-size: 16px; line-height: 1.1; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .nav-actions { display: flex; gap: 8px; }
+    .btn {
+      border: none; border-radius: 999px; padding: 9px 14px; font-weight: 700; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: var(--inner); color: var(--text); border: 1px solid var(--border); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-full { width: 100%; border-radius: 12px; padding: 12px 16px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 14px; }
+    .live-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; margin-right: 8px; }
+    .dot.err { background: var(--red); }
+    .hero-badge {
+      display: inline-block; background: var(--inner); border: 1px solid var(--border);
+      color: #C4B5FD; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+      padding: 5px 12px; border-radius: 999px; margin-bottom: 12px;
+    }
+    .hero h1 { font-size: 28px; line-height: 1.18; font-weight: 800; margin-bottom: 10px; }
+    .hero p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 14px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: var(--inner); border: 1px solid var(--border); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600;
+    }
+    .pill.selectable { cursor: pointer; }
+    .pill.active { background: var(--accent); border-color: var(--accent); }
+    select, input, textarea {
+      width: 100%; background: var(--inner); border: 1px solid var(--border); color: var(--text);
+      border-radius: 12px; padding: 12px; font-size: 14px; outline: none; margin-top: 6px;
+    }
+    label { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-top: 12px; }
+    .hostel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; margin-bottom: 16px; }
+    .hostel-img-wrap { position: relative; height: 220px; background: var(--inner); }
+    .hostel-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .badge-tl {
+      position: absolute; top: 12px; left: 12px; background: var(--green); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    }
+    .badge-tl.full { background: var(--red); }
+    .badge-tr {
+      position: absolute; top: 12px; right: 12px; background: rgba(13,10,26,0.85); color: #fff;
+      font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+    }
+    .hostel-body { padding: 16px; }
+    .hostel-campus { font-size: 11px; font-weight: 800; color: #A78BFA; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .hostel-name { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .hostel-landmark { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .hostel-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px;
+    }
+    .price-val { font-size: 20px; font-weight: 800; }
+    .price-sub { font-size: 12px; color: var(--muted); }
+    .floating-wa {
+      position: fixed; right: 16px; bottom: 18px; z-index: 50;
+      background: var(--green); color: #fff; border-radius: 999px;
+      padding: 12px 18px; font-weight: 800; font-size: 13px;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
+      display: none; align-items: flex-end; justify-content: center; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto; padding: 18px;
+    }
+    .alert-red {
+      background: rgba(239,68,68,0.14); border: 1px solid var(--red); color: #FECACA;
+      border-radius: 14px; padding: 14px; margin-top: 14px; font-size: 13px; line-height: 1.5;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .hidden { display: none !important; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px; border-radius: 12px; background: var(--inner); border: 1px solid var(--border); color: var(--muted); font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .empty-state { text-align: center; padding: 36px 18px; color: var(--muted); font-size: 14px; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--inner); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-num { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar" id="studentHeader">
+    <div class="brand" onclick="showView('student')">
+      <div class="logo-box">DH</div>
+      <div>
+        <div class="brand-title">DukesHostelHub</div>
+        <div class="brand-sub">Verified Campus Housing</div>
+      </div>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost" onclick="showView('manager')">+ List Hostel</button>
+      <button class="btn btn-primary" onclick="openMatcher()">✨ AI Match</button>
+    </div>
+  </header>
+
+  <header class="topbar hidden" id="managerHeader">
+    <button class="btn btn-ghost" onclick="showView('student')">← Back to Student Hub</button>
+    <button class="btn btn-primary" onclick="openAdmin()">Admin Queue</button>
+  </header>
+
+  <!-- STUDENT HUB VIEW -->
+  <main class="container" id="studentView">
+    <select id="campusFilter" onchange="renderHostels()" style="margin-top:0; margin-bottom:12px;">
+      <option value="ALL">All Schools (All Verified Hostels)</option>
+      <option>UDS - Tamale / TTH Campus</option>
+      <option>UDS - Nyankpala Campus</option>
+      <option>SDD-UBIDS (WA)</option>
+      <option>CKT-UTAS (Navrongo)</option>
+      <option>Tamale Technical University (TaTU)</option>
+      <option>Wa Technical University (WTU)</option>
+      <option>Bolgatanga Technical University (BTU)</option>
+      <option>Nurses&#x27; and Midwives&#x27; Training College, Tamale</option>
+      <option>Nursing Training College, Bolgatanga</option>
+      <option>Nursing Training College, Wa</option>
+      <option>Midwifery Training College, Wa</option>
+      <option>Nursing Training College, Navrongo</option>
+      <option>Community Health Nurses&#x27; Training College, Tamale</option>
+      <option>Community Health Nurses&#x27; Training College, Jirapa</option>
+      <option>Midwifery Training College, Jirapa</option>
+      <option>Nursing Training College, Jirapa</option>
+      <option>Nursing Training College, Nalerigu</option>
+      <option>Midwifery Training College, Nalerigu</option>
+      <option>College of Health &amp; Well-Being, Kintampo</option>
+      <option>Nursing Training College, Bawku</option>
+      <option>Midwifery Training College, Bawku</option>
+      <option>Nursing Training College, Yendi</option>
+      <option>Midwifery Training College, Damongo</option>
+      <option>Nursing Training College, Damongo</option>
+      <option>Nursing Training College, Bole</option>
+      <option>Nursing Training College, Lawra</option>
+      <option>Nursing Training College, Tumu</option>
+      <option>Nursing Training College, Nandom</option>
+      <option>Midwifery Training College, Tumu</option>
+      <option>Nursing Training College, Gushegu</option>
+      <option>Nursing Training College, Kpembe</option>
+      <option>Midwifery Training College, Kpembe</option>
+      <option>Nursing Training College, Sandema</option>
+      <option>Midwifery Training College, Zebilla</option>
+      <option>Bagabaga College of Education, Tamale</option>
+      <option>Tamale College of Education, Tamale</option>
+      <option>St. Vincent College of Education, Yendi</option>
+      <option>E.P. College of Education, Bimbilla</option>
+      <option>Gambaga College of Education, Gambaga</option>
+      <option>Gbewaa College of Education, Pusiga (Bawku)</option>
+      <option>St. John Bosco&#x27;s College of Education, Navrongo</option>
+      <option>Nusrat Jahan Ahmadiyya College of Education, Wa</option>
+      <option>McCoy College of Education, Nadowli</option>
+      <option>Tumu College of Education, Tumu</option>
+      <option>University of Ghana (UG)</option>
+      <option>KNUST - Kumasi</option>
+      <option>UCC - Cape Coast</option>
+      <option>UEW - Winneba</option>
+      <option>UENR - Sunyani</option>
+      <option>AAMUSTED - Kumasi</option>
+    </select>
+
+    <div class="live-bar">
+      <div><span class="dot" id="liveDot"></span><span id="liveText">Checking Firebase connection...</span></div>
+      <span id="liveStatus" style="color:var(--green); font-weight:700;">connecting</span>
+    </div>
+
+    <section class="card hero">
+      <span class="hero-badge">GHANA STUDENT HOUSING NETWORK</span>
+      <h1>Find verified student hostels near your campus without stress.</h1>
+      <p>Browse real hostel photos, compare annual prices, and unlock verified caretaker contacts instantly after confirmation.</p>
+      <div class="pill-row">
+        <span class="pill">• Verified Hostel Badges</span>
+        <span class="pill">• Real Photos</span>
+        <span class="pill">• GH₵ 20 Booking Info Fee</span>
+        <span class="pill">• Instant Receipt &amp; WhatsApp</span>
+      </div>
+    </section>
+
+    <div id="hostelList"></div>
+
+    <!-- Support Card -->
+    <section class="card">
+      <h3 style="font-size:18px; margin-bottom:6px;">DUKESHOTELHUB Support</h3>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:14px;">Need help with a listing, payment confirmation, or hostel inspection? Reach out directly.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <a class="btn btn-green" target="_blank" href="https://wa.me/233599584095?text=Hello%2C%20I%20need%20help%20on%20DukesHostelHub.">WhatsApp 233599584095</a>
+        <a class="btn btn-green" target="_blank" href="https://wa.me/233550092956?text=Hello%2C%20I%20need%20help%20on%20DukesHostelHub.">WhatsApp 233550092956</a>
+        <a class="btn btn-ghost" href="tel:0509277428">Call: 0509277428</a>
+        <button class="btn btn-primary" onclick="showView('manager')">Manager / Admin Portal</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- MANAGER PORTAL VIEW -->
+  <main class="container hidden" id="managerView">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabListBtn" onclick="switchManagerTab('list')">+ List Hostel</button>
+      <button class="tab-btn" id="tabMyBtn" onclick="switchManagerTab('my')">My Hostels</button>
+    </div>
+
+    <section class="card" id="managerListSection">
+      <span style="color:var(--green); font-size:11px; font-weight:800; letter-spacing:0.05em;">FREE EXPRESS ONBOARDING</span>
+      <h2 style="margin:6px 0;">List Your Hostel</h2>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">Submit real room photos and details. Our team verifies your contact before publishing.</p>
+
+      <form id="listHostelForm" onsubmit="submitHostel(event)">
+        <label>Your Full Name *</label>
+        <input id="mName" required placeholder="e.g., Mr. Abdulai Mensah" />
+
+        <label>Your Role</label>
+        <select id="mRole">
+          <option>Hostel Owner</option>
+          <option>Caretaker</option>
+          <option>Authorized Agent</option>
+        </select>
+
+        <label>Caretaker WhatsApp Number * (Kept Private)</label>
+        <input id="mPhone" required placeholder="e.g., 0599584095" />
+
+        <label>4-Digit Manager PIN * (For editing later)</label>
+        <input id="mPin" required maxlength="4" pattern="\d{4}" placeholder="e.g., 1234" />
+
+        <label>Hostel Name *</label>
+        <input id="hName" required placeholder="e.g., Maridon Residence" />
+
+        <label>Nearest Campus *</label>
+        <select id="hCampus" required>
+          <option>UDS - Tamale / TTH Campus</option>
+          <option>UDS - Nyankpala Campus</option>
+          <option>SDD-UBIDS (WA)</option>
+          <option>CKT-UTAS (Navrongo)</option>
+          <option>Tamale Technical University (TaTU)</option>
+          <option>Wa Technical University (WTU)</option>
+          <option>Bolgatanga Technical University (BTU)</option>
+          <option>Nurses&#x27; and Midwives&#x27; Training College, Tamale</option>
+          <option>Nursing Training College, Bolgatanga</option>
+          <option>Nursing Training College, Wa</option>
+          <option>Midwifery Training College, Wa</option>
+          <option>Nursing Training College, Navrongo</option>
+          <option>Community Health Nurses&#x27; Training College, Tamale</option>
+          <option>Community Health Nurses&#x27; Training College, Jirapa</option>
+          <option>Midwifery Training College, Jirapa</option>
+          <option>Nursing Training College, Jirapa</option>
+          <option>Nursing Training College, Nalerigu</option>
+          <option>Midwifery Training College, Nalerigu</option>
+          <option>College of Health &amp; Well-Being, Kintampo</option>
+          <option>Nursing Training College, Bawku</option>
+          <option>Midwifery Training College, Bawku</option>
+          <option>Nursing Training College, Yendi</option>
+          <option>Midwifery Training College, Damongo</option>
+          <option>Nursing Training College, Damongo</option>
+          <option>Nursing Training College, Bole</option>
+          <option>Nursing Training College, Lawra</option>
+          <option>Nursing Training College, Tumu</option>
+          <option>Nursing Training College, Nandom</option>
+          <option>Midwifery Training College, Tumu</option>
+          <option>Nursing Training College, Gushegu</option>
+          <option>Nursing Training College, Kpembe</option>
+          <option>Midwifery Training College, Kpembe</option>
+          <option>Nursing Training College, Sandema</option>
+          <option>Midwifery Training College, Zebilla</option>
+          <option>Bagabaga College of Education, Tamale</option>
+          <option>Tamale College of Education, Tamale</option>
+          <option>St. Vincent College of Education, Yendi</option>
+          <option>E.P. College of Education, Bimbilla</option>
+          <option>Gambaga College of Education, Gambaga</option>
+          <option>Gbewaa College of Education, Pusiga (Bawku)</option>
+          <option>St. John Bosco&#x27;s College of Education, Navrongo</option>
+          <option>Nusrat Jahan Ahmadiyya College of Education, Wa</option>
+          <option>McCoy College of Education, Nadowli</option>
+          <option>Tumu College of Education, Tumu</option>
+          <option>University of Ghana (UG)</option>
+          <option>KNUST - Kumasi</option>
+          <option>UCC - Cape Coast</option>
+          <option>UEW - Winneba</option>
+          <option>UENR - Sunyani</option>
+          <option>AAMUSTED - Kumasi</option>
+        </select>
+
+        <label>Landmark / Area</label>
+        <input id="hLandmark" placeholder="e.g., Bamahu, 5 mins walk to gate" />
+
+        <div class="grid-2">
+          <div>
+            <label>Room Type</label>
+            <select id="hRoomType">
+              <option>1-in-a-room</option>
+              <option selected>2-in-a-room</option>
+              <option>3-in-a-room</option>
+              <option>4-in-a-room</option>
+            </select>
+          </div>
+          <div>
+            <label>Annual Price (GH₵) *</label>
+            <input id="hPrice" type="number" required min="1" placeholder="3200" />
+          </div>
+        </div>
+
+        <label>Amenities</label>
+        <div class="pill-row" id="amenityPills" style="margin-top:8px;">
+          <span class="pill selectable" data-a="24/7 Water">24/7 Water</span>
+          <span class="pill selectable" data-a="Separate Meter">Separate Meter</span>
+          <span class="pill selectable" data-a="Tiled Rooms">Tiled Rooms</span>
+          <span class="pill selectable" data-a="Self-Contained">Self-Contained</span>
+          <span class="pill selectable" data-a="Kitchen">Kitchen</span>
+          <span class="pill selectable" data-a="AC">AC</span>
+          <span class="pill selectable" data-a="24/7 Security">24/7 Security</span>
+        </div>
+
+        <label>Upload Real Hostel Photos</label>
+        <input id="hPhotos" type="file" accept="image/*" multiple />
+
+        <button class="btn btn-primary btn-full" style="margin-top:16px;" type="submit" id="submitHostelBtn">Submit Hostel for Verification</button>
+      </form>
+
+      <div id="submitResult" class="hidden"></div>
+    </section>
+
+    <section class="card hidden" id="managerMySection">
+      <h2 style="margin-bottom:6px;">My Hostels</h2>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:12px;">Log in with your WhatsApp number and 4-digit PIN to manage prices, availability, or delete rooms.</p>
+      <div class="grid-2">
+        <input id="loginPhone" placeholder="WhatsApp Number" />
+        <input id="loginPin" maxlength="4" placeholder="4-Digit PIN" />
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="loadManagerHostels()">View My Hostels</button>
+      <div id="managerHostelList" style="margin-top:14px;"></div>
+    </section>
+  </main>
+
+  <!-- HOSTEL DETAIL & PAYSTACK MODAL -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:10px;">
+        <div>
+          <div class="hostel-campus" id="dCampus"></div>
+          <h2 id="dName"></h2>
+          <div class="hostel-landmark" id="dLandmark"></div>
+        </div>
+        <button class="btn btn-ghost" onclick="closeModal('detailModal')">✕</button>
+      </div>
+      <div id="dImgWrap" style="margin-bottom:12px;"></div>
+      <div style="display:flex; justify-content:space-between; border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:10px 0; margin-bottom:12px;">
+        <span style="color:var(--muted);">Annual Rate</span>
+        <strong id="dPrice" style="font-size:18px;"></strong>
+      </div>
+      <div id="dAmenities" class="pill-row" style="margin-bottom:14px;"></div>
+
+      <div class="card" style="background:var(--inner); margin-bottom:0;" id="payBox">
+        <h3 style="font-size:16px; margin-bottom:6px;">Direct Caretaker Contact &amp; Inspection Pass</h3>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">One-time GH₵ 20 service fee to unlock the caretaker's verified phone number and WhatsApp chat link.</p>
+        <label>Your Email (For Receipt)</label>
+        <input id="payEmail" type="email" placeholder="you@example.com" />
+        <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="startPaystack()">Continue to Booking Info — GH₵ 20</button>
+      </div>
+
+      <div class="card hidden" style="background:rgba(16,185,129,0.12); border-color:var(--green); margin-bottom:0;" id="unlockedBox"></div>
+    </div>
+  </div>
+
+  <!-- AI MATCH MODAL -->
+  <div class="modal-backdrop" id="matcherModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2>Smart Hostel Matcher</h2>
+        <button class="btn btn-ghost" onclick="closeModal('matcherModal')">✕</button>
+      </div>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:10px;">Tell us your school, budget, and priorities. We'll rank the best verified matches for you.</p>
+      <label>Your Campus</label>
+      <select id="aiCampus">
+        <option value="ALL">All Schools</option>
+      <option>UDS - Tamale / TTH Campus</option>
+      <option>UDS - Nyankpala Campus</option>
+      <option>SDD-UBIDS (WA)</option>
+      <option>CKT-UTAS (Navrongo)</option>
+      <option>Tamale Technical University (TaTU)</option>
+      <option>Wa Technical University (WTU)</option>
+      <option>Bolgatanga Technical University (BTU)</option>
+      <option>Nurses&#x27; and Midwives&#x27; Training College, Tamale</option>
+      <option>Nursing Training College, Bolgatanga</option>
+      <option>Nursing Training College, Wa</option>
+      <option>Midwifery Training College, Wa</option>
+      <option>Nursing Training College, Navrongo</option>
+      <option>Community Health Nurses&#x27; Training College, Tamale</option>
+      <option>Community Health Nurses&#x27; Training College, Jirapa</option>
+      <option>Midwifery Training College, Jirapa</option>
+      <option>Nursing Training College, Jirapa</option>
+      <option>Nursing Training College, Nalerigu</option>
+      <option>Midwifery Training College, Nalerigu</option>
+      <option>College of Health &amp; Well-Being, Kintampo</option>
+      <option>Nursing Training College, Bawku</option>
+      <option>Midwifery Training College, Bawku</option>
+      <option>Nursing Training College, Yendi</option>
+      <option>Midwifery Training College, Damongo</option>
+      <option>Nursing Training College, Damongo</option>
+      <option>Nursing Training College, Bole</option>
+      <option>Nursing Training College, Lawra</option>
+      <option>Nursing Training College, Tumu</option>
+      <option>Nursing Training College, Nandom</option>
+      <option>Midwifery Training College, Tumu</option>
+      <option>Nursing Training College, Gushegu</option>
+      <option>Nursing Training College, Kpembe</option>
+      <option>Midwifery Training College, Kpembe</option>
+      <option>Nursing Training College, Sandema</option>
+      <option>Midwifery Training College, Zebilla</option>
+      <option>Bagabaga College of Education, Tamale</option>
+      <option>Tamale College of Education, Tamale</option>
+      <option>St. Vincent College of Education, Yendi</option>
+      <option>E.P. College of Education, Bimbilla</option>
+      <option>Gambaga College of Education, Gambaga</option>
+      <option>Gbewaa College of Education, Pusiga (Bawku)</option>
+      <option>St. John Bosco&#x27;s College of Education, Navrongo</option>
+      <option>Nusrat Jahan Ahmadiyya College of Education, Wa</option>
+      <option>McCoy College of Education, Nadowli</option>
+      <option>Tumu College of Education, Tumu</option>
+      <option>University of Ghana (UG)</option>
+      <option>KNUST - Kumasi</option>
+      <option>UCC - Cape Coast</option>
+      <option>UEW - Winneba</option>
+      <option>UENR - Sunyani</option>
+      <option>AAMUSTED - Kumasi</option>
+      </select>
+      <label>Max Budget (GH₵ / Year)</label>
+      <input id="aiBudget" type="number" placeholder="4000" />
+      <label>Room Preference</label>
+      <select id="aiRoom">
+        <option value="ALL">Any Room Type</option>
+        <option>1-in-a-room</option>
+        <option>2-in-a-room</option>
+        <option>3-in-a-room</option>
+        <option>4-in-a-room</option>
+      </select>
+      <label>Priorities (Optional)</label>
+      <textarea id="aiPriorities" rows="2" placeholder="e.g., 24/7 water, self-contained, close to gate..."></textarea>
+      <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="runAiMatch()">Find My Best Hostels</button>
+      <div id="aiResults" style="margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2>Super Admin Queue</h2>
+        <button class="btn btn-ghost" onclick="closeModal('adminModal')">✕</button>
+      </div>
+      <div id="adminLogin">
+        <label>Admin Master Password</label>
+        <input id="adminPasswordInput" type="password" placeholder="Enter ADMIN_PASSWORD" />
+        <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="loadAdmin()">Unlock Admin Queue</button>
+      </div>
+      <div id="adminContent" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Support -->
+  <a class="floating-wa" target="_blank" href="https://wa.me/233599584095?text=Hello%2C%20I%20need%20help%20finding%20a%20hostel%20on%20DukesHostelHub.">WhatsApp Support</a>
+
+  <script>
+    let allHostels = [];
+    let appConfig = { paystackPublicKey: '' };
+    let activeHostel = null;
+    let adminPass = '';
+    let managerCreds = { phone: '', pin: '' };
+
+    function fmtPrice(val) {
+      const n = Number(val);
+      return Number.isFinite(n) && n > 0 ? 'GH₵ ' + n.toLocaleString() : 'GH₵ 0';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function init() {
+      if (window.location.pathname === '/manager') showView('manager');
+      try {
+        const cfgRes = await fetch('/api/config');
+        appConfig = await cfgRes.json();
+      } catch {}
+
+      try {
+        const hRes = await fetch('/api/health');
+        const h = await hRes.json();
+        const dot = document.getElementById('liveDot');
+        const txt = document.getElementById('liveText');
+        const st = document.getElementById('liveStatus');
+        if (h.ok && h.firebase) {
+          dot.classList.remove('err');
+          st.textContent = 'live';
+          st.style.color = 'var(--green)';
+        } else {
+          dot.classList.add('err');
+          txt.textContent = 'Firebase not connected: ' + (h.error || 'Check Render env vars');
+          st.textContent = 'offline';
+          st.style.color = 'var(--red)';
+        }
+      } catch {
+        document.getElementById('liveDot').classList.add('err');
+        document.getElementById('liveText').textContent = 'Backend unreachable';
+        document.getElementById('liveStatus').textContent = 'offline';
+      }
+
+      await fetchHostels();
+    }
+
+    async function fetchHostels() {
+      const container = document.getElementById('hostelList');
+      try {
+        const res = await fetch('/api/hostels');
+        const data = await res.json();
+        allHostels = Array.isArray(data.hostels) ? data.hostels : [];
+        if (document.getElementById('liveStatus').textContent === 'live') {
+          document.getElementById('liveText').textContent = `Live listings • ${allHostels.length} verified`;
+        }
+        renderHostels();
+      } catch {
+        container.innerHTML = '<div class="card empty-state">Could not load live listings from Firestore.</div>';
+      }
+    }
+
+    function renderHostels() {
+      const filter = document.getElementById('campusFilter').value;
+      const list = filter === 'ALL' ? allHostels : allHostels.filter(h => h.campus === filter);
+      const container = document.getElementById('hostelList');
+      if (!list.length) {
+        container.innerHTML = '<div class="card empty-state">No verified hostels found in Firestore for this selection yet.</div>';
+        return;
+      }
+      container.innerHTML = list.map(h => `
+        <article class="hostel-card">
+          <div class="hostel-img-wrap">
+            ${h.photos?.[0] ? `<img src="${h.photos[0]}" alt="${escapeHtml(h.name)}" />` : `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--muted);">No photo uploaded</div>`}
+            <span class="badge-tl ${h.available === false ? 'full' : ''}">${h.available === false ? 'Full / Booked' : '✓ Verified'}</span>
+            <span class="badge-tr">${escapeHtml(h.roomType || 'Student Room')}</span>
+          </div>
+          <div class="hostel-body">
+            <div class="hostel-campus">${escapeHtml(h.campus)}</div>
+            <div class="hostel-name">${escapeHtml(h.name)}</div>
+            <div class="hostel-landmark">${escapeHtml(h.landmark || 'Near Campus')}</div>
+            <div class="pill-row">
+              ${(h.amenities || []).map(a => `<span class="pill">${escapeHtml(a)}</span>`).join('')}
+            </div>
+            <div class="hostel-footer">
+              <div>
+                <div class="price-val">${fmtPrice(h.price)}</div>
+                <div class="price-sub">per academic year</div>
+              </div>
+              <button class="btn btn-primary" onclick="openDetail('${h.id}')">View Details</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function showView(view) {
+      const isMgr = view === 'manager';
+      document.getElementById('studentView').classList.toggle('hidden', isMgr);
+      document.getElementById('studentHeader').classList.toggle('hidden', isMgr);
+      document.getElementById('managerView').classList.toggle('hidden', !isMgr);
+      document.getElementById('managerHeader').classList.toggle('hidden', !isMgr);
+      window.scrollTo(0, 0);
+    }
+
+    function switchManagerTab(tab) {
+      const isList = tab === 'list';
+      document.getElementById('tabListBtn').classList.toggle('active', isList);
+      document.getElementById('tabMyBtn').classList.toggle('active', !isList);
+      document.getElementById('managerListSection').classList.toggle('hidden', !isList);
+      document.getElementById('managerMySection').classList.toggle('hidden', isList);
+    }
+
+    function openDetail(id) {
+      const h = allHostels.find(x => x.id === id);
+      if (!h) return;
+      activeHostel = h;
+      document.getElementById('dCampus').textContent = h.campus;
+      document.getElementById('dName').textContent = h.name;
+      document.getElementById('dLandmark').textContent = h.landmark || 'Near Campus';
+      document.getElementById('dPrice').textContent = fmtPrice(h.price);
+      document.getElementById('dImgWrap').innerHTML = h.photos?.[0]
+        ? `<img src="${h.photos[0]}" style="width:100%;height:200px;object-fit:cover;border-radius:14px;" />`
+        : '';
+      document.getElementById('dAmenities').innerHTML = (h.amenities || []).map(a => `<span class="pill">${escapeHtml(a)}</span>`).join('');
+      document.getElementById('payBox').classList.remove('hidden');
+      document.getElementById('unlockedBox').classList.add('hidden');
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function startPaystack() {
+      if (!activeHostel) return;
+      const email = document.getElementById('payEmail').value.trim();
+      if (!email) { alert('Please enter your email for the receipt.'); return; }
+      if (!appConfig.paystackPublicKey) { alert('Paystack public key is not configured on Render.'); return; }
+
+      const handler = PaystackPop.setup({
+        key: appConfig.paystackPublicKey,
+        email,
+        amount: 2000,
+        currency: 'GHS',
+        ref: 'DHH-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        callback: async function(response) {
+          const res = await fetch('/api/verify-payment', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reference: response.reference, hostelId: activeHostel.id, email })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.verified) {
+            alert(data.error || 'Payment verification failed.');
+            return;
+          }
+          const phone = data.caretakerPhone || '';
+          const waMsg = encodeURIComponent(`Hello, I just got your number from DukesHostelHub for ${data.hostelName} (${data.campus}). Is a room still available for inspection?`);
+          document.getElementById('payBox').classList.add('hidden');
+          const box = document.getElementById('unlockedBox');
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <h3 style="color:var(--green); margin-bottom:6px;">Payment Confirmed!</h3>
+            <p style="font-size:13px; margin-bottom:10px;">Receipt: <strong>${escapeHtml(data.reference)}</strong></p>
+            <p style="font-size:14px; margin-bottom:12px;">Caretaker: <strong>${escapeHtml(data.caretakerName)}</strong> — <strong>${escapeHtml(phone)}</strong></p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="btn btn-green" target="_blank" href="https://wa.me/233${phone.replace(/^0/, '')}?text=${waMsg}">Chat on WhatsApp</a>
+              <a class="btn btn-ghost" href="tel:${escapeHtml(phone)}">Call Caretaker</a>
+            </div>
+          `;
+        }
+      });
+      handler.openIframe();
+    }
+
+    function openMatcher() {
+      document.getElementById('matcherModal').classList.add('open');
+    }
+
+    async function runAiMatch() {
+      const box = document.getElementById('aiResults');
+      box.innerHTML = '<div style="color:var(--muted); font-size:13px;">Finding best matches...</div>';
+      const res = await fetch('/api/ai-match', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          campus: document.getElementById('aiCampus').value,
+          maxBudget: document.getElementById('aiBudget').value,
+          roomType: document.getElementById('aiRoom').value,
+          priorities: document.getElementById('aiPriorities').value
+        })
+      });
+      const data = await res.json();
+      const matches = data.matches || [];
+      if (!matches.length) {
+        box.innerHTML = '<div class="empty-state" style="padding:14px;">No matching verified hostels found.</div>';
+        return;
+      }
+      box.innerHTML = matches.map(h => `
+        <div class="card" style="background:var(--inner); padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <div>
+            <div style="font-weight:700; font-size:14px;">${escapeHtml(h.name)}</div>
+            <div style="color:var(--green); font-weight:700; font-size:13px;">${fmtPrice(h.price)} / yr</div>
+            <div style="color:var(--muted); font-size:12px;">${escapeHtml(h.campus)}</div>
+          </div>
+          <button class="btn btn-primary" onclick="closeModal('matcherModal'); openDetail('${h.id}')">View</button>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('#amenityPills .selectable').forEach(el => {
+      el.addEventListener('click', () => el.classList.toggle('active'));
+    });
+
+    function compressImage(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 900;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function submitHostel(e) {
+      e.preventDefault();
+      const btn = document.getElementById('submitHostelBtn');
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+      const files = Array.from(document.getElementById('hPhotos').files || []).slice(0, 4);
+      const photos = await Promise.all(files.map(compressImage));
+      const amenities = Array.from(document.querySelectorAll('#amenityPills .active')).map(el => el.dataset.a);
+
+      const res = await fetch('/api/hostels', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          managerName: document.getElementById('mName').value,
+          managerRole: document.getElementById('mRole').value,
+          caretakerPhone: document.getElementById('mPhone').value,
+          managerPin: document.getElementById('mPin').value,
+          name: document.getElementById('hName').value,
+          campus: document.getElementById('hCampus').value,
+          landmark: document.getElementById('hLandmark').value,
+          roomType: document.getElementById('hRoomType').value,
+          price: document.getElementById('hPrice').value,
+          amenities,
+          photos
+        })
+      });
+      const data = await res.json();
+      btn.disabled = false;
+      btn.textContent = 'Submit Hostel for Verification';
+      const out = document.getElementById('submitResult');
+      out.classList.remove('hidden');
+      if (!res.ok) {
+        out.innerHTML = `<div class="alert-red">${escapeHtml(data.error || 'Submission failed')}</div>`;
+        return;
+      }
+      const approveMsg = encodeURIComponent(`Hello, I just listed ${data.name} on DukesHostelHub. Please help approve it.`);
+      out.innerHTML = `
+        <div class="alert-red">
+          <strong>Hostel listed successfully! Waiting for admin approval. You will be notified on WhatsApp—or chat Admin now for faster approval.</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <a class="btn btn-green" target="_blank" href="https://wa.me/233599584095?text=${approveMsg}">Chat Admin 233599584095</a>
+            <a class="btn btn-green" target="_blank" href="https://wa.me/233550092956?text=${approveMsg}">Chat Admin 233550092956</a>
+          </div>
+        </div>
+      `;
+      document.getElementById('listHostelForm').reset();
+      fetchHostels();
+    }
+
+    async function loadManagerHostels() {
+      const phone = document.getElementById('loginPhone').value.trim();
+      const pin = document.getElementById('loginPin').value.trim();
+      managerCreds = { phone, pin };
+      const res = await fetch('/api/manager/hostels', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, pin })
+      });
+      const data = await res.json();
+      const box = document.getElementById('managerHostelList');
+      if (!res.ok) {
+        box.innerHTML = `<div class="alert-red">${escapeHtml(data.error || 'Login failed')}</div>`;
+        return;
+      }
+      if (!data.hostels.length) {
+        box.innerHTML = '<div class="empty-state">No hostels listed under this number yet.</div>';
+        return;
+      }
+      box.innerHTML = data.hostels.map(h => `
+        <div class="card" style="background:var(--inner); padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escapeHtml(h.name)}</strong>
+            <span class="pill" style="background:${h.status === 'verified' ? 'var(--green)' : 'var(--red)'};">${escapeHtml(h.status)}</span>
+          </div>
+          <div style="font-size:12px; color:var(--muted); margin:6px 0;">${escapeHtml(h.campus)} • ${h.unlockCount} unlocks</div>
+          <div class="grid-2" style="margin-top:8px;">
+            <input type="number" id="mp-${h.id}" value="${h.price}" style="margin-top:0;" />
+            <button class="btn btn-primary" onclick="updatePrice('${h.id}')">Save Price</button>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn ${h.available === false ? 'btn-green' : 'btn-ghost'}" style="flex:1;" onclick="toggleAvail('${h.id}', ${h.available === false})">
+              ${h.available === false ? 'Mark Available' : 'Mark Full / Booked'}
+            </button>
+            <button class="btn btn-red" onclick="deleteMgrHostel('${h.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function updatePrice(id) {
+      const price = document.getElementById('mp-' + id).value;
+      await fetch('/api/manager/hostels/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...managerCreds, price })
+      });
+      loadManagerHostels();
+    }
+
+    async function toggleAvail(id, available) {
+      await fetch('/api/manager/hostels/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...managerCreds, available })
+      });
+      loadManagerHostels();
+    }
+
+    async function deleteMgrHostel(id) {
+      if (!confirm('Delete this hostel listing?')) return;
+      await fetch('/api/manager/hostels/' + id, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(managerCreds)
+      });
+      loadManagerHostels();
+    }
+
+    function openAdmin() {
+      document.getElementById('adminModal').classList.add('open');
+    }
+
+    async function loadAdmin() {
+      adminPass = document.getElementById('adminPasswordInput').value;
+      const res = await fetch('/api/admin/overview', { headers: { 'x-admin-password': adminPass } });
+      const data = await res.json();
+      if (!res.ok) { alert(data.error || 'Wrong password'); return; }
+      document.getElementById('adminLogin').classList.add('hidden');
+      const box = document.getElementById('adminContent');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="stat-grid">
+          <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Total Revenue</div><div class="stat-num">GH₵ ${data.totalRevenue}</div></div>
+          <div class="stat-card"><div style="font-size:12px;color:var(--muted);">Paid Unlocks</div><div class="stat-num">${data.totalUnlocks}</div></div>
+        </div>
+        <h3 style="margin:10px 0 8px;">Pending Queue (${data.pending.length})</h3>
+        ${data.pending.length ? data.pending.map(h => `
+          <div class="card" style="background:var(--inner); padding:12px;">
+            <strong>${escapeHtml(h.name)}</strong>
+            <div style="font-size:12px;color:var(--muted);margin:4px 0;">${escapeHtml(h.campus)} • ${fmtPrice(h.price)}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button class="btn btn-green" style="flex:1;" onclick="approveHostel('${h.id}', true)">Approve &amp; Trust Manager</button>
+              <button class="btn btn-red" onclick="adminDelete('${h.id}')">Delete</button>
+            </div>
+          </div>
+        `).join('') : '<div style="font-size:13px;color:var(--muted);">No pending listings.</div>'}
+        <h3 style="margin:14px 0 8px;">Live Verified (${data.verified.length})</h3>
+        ${data.verified.map(h => `
+          <div class="card" style="background:var(--inner); padding:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <strong>${escapeHtml(h.name)}</strong>
+              <div style="font-size:12px;color:var(--muted);">${fmtPrice(h.price)} • ${h.unlockCount} unlocks</div>
+            </div>
+            <button class="btn btn-red" onclick="adminDelete('${h.id}')">Delete</button>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    async function approveHostel(id, trustManager) {
+      await fetch('/api/admin/approve/' + id, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPass },
+        body: JSON.stringify({ trustManager })
+      });
+      loadAdmin();
+      fetchHostels();
+    }
+
+    async function adminDelete(id) {
+      if (!confirm('Delete this listing?')) return;
+      await fetch('/api/admin/hostels/' + id, {
+        method: 'DELETE',
+        headers: { 'x-admin-password': adminPass }
+      });
+      loadAdmin();
+      fetchHostels();
+    }
+
+    init();
+  </script>
+</body>
+</html>
