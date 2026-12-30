@@ -661,31 +661,37 @@
       amount: 2000,
       currency: 'GHS',
       ref: 'DHH-' + Date.now() + '-' + Math.floor(Math.random() * 100000),
-      callback: async function(response) {
-        const res = await fetch('/api/verify-payment', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ reference: response.reference, hostelId: activeHostel.id })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.verified) {
-          alert(data.error || 'Payment verification failed.');
-          return;
-        }
-        const phone = data.caretakerPhone || '';
-        const waMsg = encodeURIComponent(`Hello, I just got your number from DukesHostelHub for ${activeHostel.name}.`);
-        document.getElementById('payBox').classList.add('hidden');
-        const box = document.getElementById('unlockedBox');
-        box.classList.remove('hidden');
-        box.innerHTML = `
-          <h3 style="color:var(--green); margin-bottom:6px;">Payment Confirmed</h3>
-          <p style="font-size:13px; margin-bottom:10px;">Receipt: <strong>${escapeHtml(response.reference)}</strong></p>
-          <p style="font-size:14px; margin-bottom:12px;">Caretaker: <strong>${escapeHtml(phone)}</strong></p>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <a class="btn btn-green" target="_blank" href="https://wa.me/${escapeHtml(phone.replace(/\D/g, ''))}?text=${waMsg}">WhatsApp Caretaker</a>
-            <a class="btn btn-ghost" href="tel:${escapeHtml(phone)}">Call Now</a>
-          </div>
-        `;
+      callback: function(response) {
+        (async function() {
+          try {
+            const res = await fetch('/api/verify-payment', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ reference: response.reference, hostelId: activeHostel.id })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.verified) {
+              alert(data.error || 'Payment verification failed.');
+              return;
+            }
+            const phone = data.caretakerPhone || '';
+            const waMsg = encodeURIComponent(`Hello, I just got your number from DukesHostelHub for ${activeHostel.name}.`);
+            document.getElementById('payBox').classList.add('hidden');
+            const box = document.getElementById('unlockedBox');
+            box.classList.remove('hidden');
+            box.innerHTML = `
+              <h3 style="color:var(--green); margin-bottom:6px;">Payment Confirmed</h3>
+              <p style="font-size:13px; margin-bottom:10px;">Receipt: <strong>${escapeHtml(response.reference)}</strong></p>
+              <p style="font-size:14px; margin-bottom:12px;">Caretaker: <strong>${escapeHtml(phone)}</strong></p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a class="btn btn-green" target="_blank" href="https://wa.me/${escapeHtml(phone.replace(/\D/g, ''))}?text=${waMsg}">WhatsApp Caretaker</a>
+                <a class="btn btn-ghost" href="tel:${escapeHtml(phone)}">Call Now</a>
+              </div>
+            `;
+          } catch (err) {
+            alert('Verification Error: ' + (err && err.message ? err.message : err));
+          }
+        })();
       }
     });
     handler.openIframe();
@@ -693,6 +699,7 @@
     alert('Paystack Error: ' + (err && err.message ? err.message : err));
   }
     }
+    
     
     function openMatcher() {
       document.getElementById('matcherModal').classList.add('open');
